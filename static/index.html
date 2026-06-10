@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocTalk - Production RAG Queue Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header Banner -->
+        <header class="app-header">
+            <div class="header-logo">
+                <span class="logo-icon">📄</span>
+                <div>
+                    <h1>DocTalk RAG</h1>
+                    <p class="header-sub">Production-Ready Multi-Worker PDF Retrieval-Augmented Generation</p>
+                </div>
+            </div>
+            
+            <!-- Connection Indicators -->
+            <div class="connection-bar">
+                <div class="indicator" id="redis-indicator">
+                    <span class="indicator-dot"></span>
+                    <span class="indicator-label">Redis Queue: <strong id="redis-status">Checking...</strong></span>
+                </div>
+                <div class="indicator" id="qdrant-indicator">
+                    <span class="indicator-dot"></span>
+                    <span class="indicator-label">Qdrant Vector DB: <strong id="qdrant-status">Checking...</strong></span>
+                </div>
+                <div class="indicator" id="workers-count-indicator">
+                    <span class="indicator-badge" id="workers-count-badge">0</span>
+                    <span class="indicator-label">Workers Online</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Content Grid -->
+        <main class="dashboard-grid">
+            
+            <!-- Column 1: Document Upload & Library -->
+            <section class="dashboard-card upload-section">
+                <div class="card-header">
+                    <h2>📁 File Ingestion</h2>
+                    <span class="card-info">Upload documents to Qdrant</span>
+                </div>
+                
+                <div class="upload-dropzone" id="upload-dropzone">
+                    <input type="file" id="file-input" accept=".pdf" class="hidden-input">
+                    <div class="dropzone-content">
+                        <span class="dropzone-icon">📥</span>
+                        <p class="dropzone-text">Drag & drop your PDF file here</p>
+                        <span class="dropzone-or">or</span>
+                        <button type="button" id="browse-btn" class="btn btn-secondary">Browse File</button>
+                    </div>
+                </div>
+
+                <div class="library-container">
+                    <h3>Uploaded Documents</h3>
+                    <div class="document-list" id="document-list">
+                        <!-- Dynamic list items will be injected here -->
+                        <div class="empty-state" id="library-empty">
+                            No documents uploaded yet. Upload a PDF to start querying!
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Column 2: RAG Chat Assistant -->
+            <section class="dashboard-card chat-section">
+                <div class="card-header">
+                    <h2>💬 DocTalk Assistant</h2>
+                    <span class="card-info" id="active-document-info">Upload a document to index context</span>
+                </div>
+                
+                <div class="chat-history-container" id="chat-history">
+                    <!-- Default Greeting -->
+                    <div class="message system-message">
+                        <div class="message-content">
+                            <strong>System:</strong> Welcome to DocTalk RAG! Since this is a production task-queue backend, every upload and chat query is processed as an asynchronous background job. Try uploading a PDF, and then ask a question.
+                        </div>
+                    </div>
+                </div>
+
+                <form class="chat-input-form" id="chat-form">
+                    <input type="text" id="query-input" placeholder="Ask a question about the uploaded document..." autocomplete="off" required disabled>
+                    <button type="submit" id="send-btn" class="btn btn-primary" disabled>
+                        <span>Send</span>
+                        <span class="btn-icon">⚡</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Column 3: Queue & Worker Monitor -->
+            <section class="dashboard-card monitor-section">
+                <div class="card-header">
+                    <h2>⚙️ Cluster Monitor</h2>
+                    <span class="card-info">Real-time Redis Task Status</span>
+                </div>
+                
+                <!-- Queue Metrics -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <span class="metric-value" id="metric-queued">0</span>
+                        <span class="metric-label">Queued</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-value" id="metric-started">0</span>
+                        <span class="metric-label">Processing</span>
+                    </div>
+                    <div class="metric-card finished">
+                        <span class="metric-value" id="metric-finished">0</span>
+                        <span class="metric-label">Finished</span>
+                    </div>
+                    <div class="metric-card failed">
+                        <span class="metric-value" id="metric-failed">0</span>
+                        <span class="metric-label">Failed</span>
+                    </div>
+                </div>
+
+                <!-- Workers List -->
+                <div class="workers-container">
+                    <h3>Active RQ Workers</h3>
+                    <div class="workers-list" id="workers-list">
+                        <!-- Dynamic worker cards will be injected here -->
+                        <div class="empty-state" id="workers-empty">
+                            No active workers detected. Start a worker via:<br>
+                            <code>python -m app.worker</code>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+        
+        <!-- Footer Info -->
+        <footer class="app-footer">
+            <p>DocTalk RAG Dashboard - Powered by FastAPI, python-rq (Redis Queue), Qdrant, & LangChain.</p>
+        </footer>
+    </div>
+    
+    <!-- Load App Logic -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
